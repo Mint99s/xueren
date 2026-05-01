@@ -109,10 +109,15 @@ class Level:
 
     def _check_enemy_deaths(self):
         enemies_to_remove = []
+        snowballs_to_clean = []
+        
         for enemy in self.enemies:
             if not enemy.alive:
                 self.enemies_killed += 1
                 self.game.player.add_score(enemy.points)
+                
+                if enemy.frozen_snowball:
+                    snowballs_to_clean.append(enemy.frozen_snowball)
                 
                 x = enemy.rect.centerx - 12
                 y = enemy.rect.centery
@@ -122,6 +127,11 @@ class Level:
         
         for enemy in enemies_to_remove:
             self.enemies.remove(enemy)
+        
+        for snowball in snowballs_to_clean:
+            if snowball.alive:
+                snowball.wrapped_enemy = None
+                snowball.alive = False
 
     def next_level(self):
         self.level_index += 1

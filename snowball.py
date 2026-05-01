@@ -86,16 +86,24 @@ class Snowball(pygame.sprite.Sprite):
                         self.rect.bottom = platform.rect.top
                         self.vel_y = 0
             
-            if self.wrapped_enemy and self.wrapped_enemy.alive:
-                self.wrapped_enemy.rect.center = self.rect.center
-                self.wrapped_enemy.vel_x = self.vel_x
-                self.wrapped_enemy.vel_y = self.vel_y
+            if self.wrapped_enemy:
+                if self.wrapped_enemy.alive:
+                    self.wrapped_enemy.rect.center = self.rect.center
+                    self.wrapped_enemy.vel_x = self.vel_x
+                    self.wrapped_enemy.vel_y = self.vel_y
+                else:
+                    self.wrapped_enemy = None
+                    self.alive = False
         
         elif self.state == SnowballState.WRAPPED:
             if self.wrapped_enemy:
-                self.wrap_timer += 1
-                if self.wrap_timer >= self.wrap_duration:
-                    self.unwrap()
+                if self.wrapped_enemy.alive:
+                    self.wrap_timer += 1
+                    if self.wrap_timer >= self.wrap_duration:
+                        self.unwrap()
+                else:
+                    self.wrapped_enemy = None
+                    self.alive = False
             else:
                 self.alive = False
         

@@ -170,7 +170,7 @@ class Game:
                     if not enemy.alive:
                         continue
                     if enemy.state != EnemyState.FROZEN:
-                        if snowball.rect.colliderect(enemy.rect):
+                        if enemy.can_be_hit_by(snowball) and snowball.rect.colliderect(enemy.rect):
                             snowball.hit_enemy(enemy)
             
             elif snowball.state == SnowballState.ROLLING:
@@ -181,9 +181,9 @@ class Game:
                         continue
                     if snowball.wrapped_enemy is enemy:
                         continue
-                    if snowball.rect.colliderect(enemy.rect):
+                    if enemy.can_be_hit_by(snowball) and snowball.rect.colliderect(enemy.rect):
                         damage = snowball.get_collision_damage()
-                        if enemy.take_damage(damage):
+                        if enemy.take_damage(damage, snowball):
                             self.screen_shake = 10
                             self.show_message(f"+{enemy.points} 分!")
         

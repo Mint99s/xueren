@@ -54,6 +54,9 @@ class Enemy(pygame.sprite.Sprite):
         
         self.ai_timer = 0
         self.ai_change_interval = 120
+        
+        self.hit_cooldown = {}
+        self.cooldown_time = 30
 
     def update(self, platforms, player=None):
         if self.state == EnemyState.FROZEN:
@@ -127,6 +130,8 @@ class Enemy(pygame.sprite.Sprite):
             self.image = self.original_image.copy()
         else:
             self.image = pygame.transform.flip(self.original_image, True, False)
+        
+        self._update_cooldowns()
 
     def _check_horizontal_collision(self, platforms):
         for platform in platforms:
@@ -148,7 +153,33 @@ class Enemy(pygame.sprite.Sprite):
                     self.rect.top = platform.rect.bottom
                 self.vel_y = 0
 
-    def take_damage(self, damage=1):
+    def _update_cooldowns(self):
+        expired = []
+        for snowball_id, timer in self.hit_cooldown.items():
+            timer -= 1
+            if timer <= 0:
+                expired.append(snowball_id)
+            else:
+                self.hit_cooldown[snowball_id] = timer
+        
+        for snowball_id in expired:
+            del self.hit_cooldown[snowball_id]
+    
+    def can_be_hit_by(self, snowball):
+        snowball_id = id(snowball)
+        return snowball_id not in self.hit_cooldown
+    
+    def set_hit_cooldown(self, snowball):
+        snowball_id = id(snowball)
+        self.hit_cooldown[snowball_id] = self.cooldown_time
+    
+    def take_damage(self, damage=1, snowball=None):
+        if snowball and not self.can_be_hit_by(snowball):
+            return False
+        
+        if snowball:
+            self.set_hit_cooldown(snowball)
+        
         self.health -= damage
         if self.health <= 0:
             self.alive = False
