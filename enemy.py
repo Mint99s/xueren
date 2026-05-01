@@ -60,26 +60,29 @@ class Enemy(pygame.sprite.Sprite):
             return
         
         if self.state == EnemyState.ROLLING:
-            self.vel_y += GRAVITY
-            self.vel_y = min(self.vel_y, 10)
-            
-            self.rect.x += self.vel_x
-            self.rect.y += self.vel_y
-            
-            if self.rect.left < 0:
-                self.rect.left = 0
-                self.vel_x = -self.vel_x
-            if self.rect.right > SCREEN_WIDTH:
-                self.rect.right = SCREEN_WIDTH
-                self.vel_x = -self.vel_x
-            
-            for platform in platforms:
-                if self.rect.colliderect(platform.rect):
-                    if self.vel_y > 0:
-                        self.rect.bottom = platform.rect.top
-                        self.vel_y = 0
-                        self.on_ground = True
-            return
+            if self.frozen_snowball and self.frozen_snowball.alive:
+                return
+            else:
+                self.vel_y += GRAVITY
+                self.vel_y = min(self.vel_y, 10)
+                
+                self.rect.x += self.vel_x
+                self.rect.y += self.vel_y
+                
+                if self.rect.left < 0:
+                    self.rect.left = 0
+                    self.vel_x = -self.vel_x
+                if self.rect.right > SCREEN_WIDTH:
+                    self.rect.right = SCREEN_WIDTH
+                    self.vel_x = -self.vel_x
+                
+                for platform in platforms:
+                    if self.rect.colliderect(platform.rect):
+                        if self.vel_y > 0:
+                            self.rect.bottom = platform.rect.top
+                            self.vel_y = 0
+                            self.on_ground = True
+                return
         
         self.vel_y += GRAVITY
         self.vel_y = min(self.vel_y, 10)
@@ -166,8 +169,6 @@ class Enemy(pygame.sprite.Sprite):
         if self.state == EnemyState.FROZEN:
             self.state = EnemyState.ROLLING
             self.vel_x = 8 if direction > 0 else -8
-            if self.frozen_snowball:
-                self.frozen_snowball.start_rolling(direction > 0)
 
     def draw(self, screen):
         screen.blit(self.image, self.rect)

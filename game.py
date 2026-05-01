@@ -39,10 +39,30 @@ class Game:
         self._init_fonts()
 
     def _init_fonts(self):
-        self.title_font = pygame.font.Font(None, 72)
-        self.hud_font = pygame.font.Font(None, 36)
-        self.menu_font = pygame.font.Font(None, 48)
-        self.small_font = pygame.font.Font(None, 28)
+        font_names = ['microsoftyahei', 'simhei', 'simsun', 'msyh', 'meiryo', 'msgothic']
+        self.font_name = None
+        
+        for font_name in font_names:
+            try:
+                test_font = pygame.font.SysFont(font_name, 36)
+                test_text = test_font.render("测试", True, WHITE)
+                self.font_name = font_name
+                break
+            except:
+                continue
+        
+        self.title_font = self._create_font(72)
+        self.hud_font = self._create_font(36)
+        self.menu_font = self._create_font(48)
+        self.small_font = self._create_font(28)
+    
+    def _create_font(self, size):
+        if self.font_name:
+            try:
+                return pygame.font.SysFont(self.font_name, size)
+            except:
+                pass
+        return pygame.font.Font(None, size)
 
     def start_new_game(self):
         self.player = Player(self)
@@ -138,36 +158,53 @@ class Game:
         if not self.player or not self.level:
             return
         
-        for snowball in self.snowballs:
+        snowball_list = list(self.snowballs)
+        enemy_list = list(self.level.enemies)
+        
+        for snowball in snowball_list:
+            if not snowball.alive:
+                continue
+            
             if snowball.state == SnowballState.FLYING:
-                for enemy in self.level.enemies:
+                for enemy in enemy_list:
+                    if not enemy.alive:
+                        continue
                     if enemy.state != EnemyState.FROZEN:
                         if snowball.rect.colliderect(enemy.rect):
                             snowball.hit_enemy(enemy)
             
             elif snowball.state == SnowballState.ROLLING:
-                for enemy in self.level.enemies:
-                    if enemy.state != EnemyState.FROZEN:
-                        if snowball.rect.colliderect(enemy.rect):
-                            damage = snowball.get_collision_damage()
-                            if enemy.take_damage(damage):
-                                self.screen_shake = 10
-                                self.show_message(f"+{enemy.points} 分!")
+                for enemy in enemy_list:
+                    if not enemy.alive:
+                        continue
+                    if enemy.state == EnemyState.FROZEN:
+                        continue
+                    if snowball.wrapped_enemy is enemy:
+                        continue
+                    if snowball.rect.colliderect(enemy.rect):
+                        damage = snowball.get_collision_damage()
+                        if enemy.take_damage(damage):
+                            self.screen_shake = 10
+                            self.show_message(f"+{enemy.points} 分!")
         
-        for enemy in self.level.enemies:
+        for enemy in enemy_list:
+            if not enemy.alive:
+                continue
             if enemy.state == EnemyState.NORMAL:
                 if self.player.rect.colliderect(enemy.rect):
                     if self.player.take_damage():
                         self.show_message("受伤!", RED)
         
-        for snowball in self.snowballs:
+        for snowball in snowball_list:
+            if not snowball.alive:
+                continue
             if snowball.state in [SnowballState.WRAPPED, SnowballState.STATIONARY]:
                 if self.player.rect.colliderect(snowball.rect):
                     if self.player.vel_x != 0:
                         direction_right = self.player.facing_right
                         snowball.start_rolling(direction_right)
                         
-                        if snowball.wrapped_enemy:
+                        if snowball.wrapped_enemy and snowball.wrapped_enemy.alive:
                             snowball.wrapped_enemy.start_rolling(1 if direction_right else -1)
 
     def _update_messages(self):

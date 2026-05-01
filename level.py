@@ -151,8 +151,17 @@ class Level:
         
         self._draw_hud(screen)
 
+    def _get_chinese_font(self, size):
+        font_names = ['microsoftyahei', 'simhei', 'simsun', 'msyh', 'meiryo', 'msgothic']
+        for font_name in font_names:
+            try:
+                return pygame.font.SysFont(font_name, size)
+            except:
+                continue
+        return pygame.font.Font(None, size)
+
     def _draw_hud(self, screen):
-        font = pygame.font.Font(None, 36)
+        font = self._get_chinese_font(36)
         
         level_text = font.render(f"关卡: {self.name}", True, WHITE)
         screen.blit(level_text, (10, 10))
@@ -161,7 +170,7 @@ class Level:
         screen.blit(enemies_text, (10, 50))
         
         if self.level_complete:
-            complete_font = pygame.font.Font(None, 72)
+            complete_font = self._get_chinese_font(72)
             complete_text = complete_font.render("关卡通关!", True, YELLOW)
             text_rect = complete_text.get_rect(center=(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2 - 50))
             screen.blit(complete_text, text_rect)

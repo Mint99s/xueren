@@ -62,23 +62,34 @@ class Snowball(pygame.sprite.Sprite):
             self.vel_y += GRAVITY
             self.vel_y = min(self.vel_y, 10)
             
+            old_x = self.rect.x
+            old_y = self.rect.y
+            
             self.rect.x += self.vel_x
             self.rect.y += self.vel_y
             
+            bounced = False
             if self.rect.left < 0:
                 self.rect.left = 0
                 self.vel_x = -self.vel_x
                 self.direction_right = not self.direction_right
+                bounced = True
             if self.rect.right > SCREEN_WIDTH:
                 self.rect.right = SCREEN_WIDTH
                 self.vel_x = -self.vel_x
                 self.direction_right = not self.direction_right
+                bounced = True
             
             for platform in platforms:
                 if self.rect.colliderect(platform.rect):
                     if self.vel_y > 0:
                         self.rect.bottom = platform.rect.top
                         self.vel_y = 0
+            
+            if self.wrapped_enemy and self.wrapped_enemy.alive:
+                self.wrapped_enemy.rect.center = self.rect.center
+                self.wrapped_enemy.vel_x = self.vel_x
+                self.wrapped_enemy.vel_y = self.vel_y
         
         elif self.state == SnowballState.WRAPPED:
             if self.wrapped_enemy:
